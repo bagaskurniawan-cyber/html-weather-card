@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather Card</title>
+<style>
+ :root{color-scheme:dark}
+ body{margin:0;background:#0b1220;color:#e6eef8;font:16px/1.6 system-ui;min-height:100vh;display:grid;place-items:center}
+ .card{background:#121a2b;border:1px solid #1e2a44;border-radius:16px;padding:24px;width:min(480px,92vw)}
+ .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ button{padding:10px 14px;border:none;border-radius:10px;background:#1d74e4;color:#fff;cursor:pointer}
+ .temp{font-size:2.2rem;margin:10px 0}
+ small{opacity:.8}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⛅ Weather Card</h1>
+  <div class="row"><button id="loc">Use my location</button></div>
+  <div id="out"><small>Click the button to fetch weather.</small></div>
+</div>
+<script>
+async function fetchWeather(lat, lon){
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+  const res=await fetch(url); const data=await res.json();
+  const cw=data.current_weather; 
+  out.innerHTML = `<div class="temp">${cw.temperature}°C</div><div>Wind: ${cw.windspeed} km/h</div><small>Lat:${lat.toFixed(4)} Lon:${lon.toFixed(4)}</small>`;
+}
+document.getElementById('loc').onclick=()=>{
+  if(!navigator.geolocation){ out.textContent='Geolocation not supported'; return; }
+  navigator.geolocation.getCurrentPosition(
+    pos=>fetchWeather(pos.coords.latitude, pos.coords.longitude),
+    err=>out.textContent='Could not get location: '+err.message
+  );
+}
+const out=document.getElementById('out');
+</script>
+</body>
+</html>
